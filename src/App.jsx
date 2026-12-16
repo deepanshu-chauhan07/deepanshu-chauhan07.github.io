@@ -21,10 +21,21 @@ function Fade({ children, delay = 0, as = 'div', ...rest }) {
 const navItems = [['experience', 'Experience'], ['projects', 'Projects'], ['skills', 'Skills'], ['education', 'Education'], ['contact', 'Contact']]
 
 function Header({ theme, toggleTheme }) {
+  // The big name is in the intro; the small one shows only after it scrolls away.
+  const [showName, setShowName] = useState(false)
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.querySelector('.name')
+      setShowName(h ? h.getBoundingClientRect().bottom < 60 : window.scrollY > 200)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   return (
     <header className="topbar">
       <div className="container topbar-row">
-        <a href="#top" className="topbar-name">Deepanshu Singh Chauhan</a>
+        <a href="#top" className={`topbar-name${showName ? ' is-visible' : ''}`} aria-hidden={!showName} tabIndex={showName ? 0 : -1}>Deepanshu Singh Chauhan</a>
         <nav className="topbar-links">
           {navItems.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
         </nav>
