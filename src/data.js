@@ -43,7 +43,7 @@ export const projects = [
   {
     id: 'bench-work',
     kind: 'AirDawg Labs · 2026',
-    title: 'Terminal-Bench 2.0 task engineering',
+    title: 'Terminal-Bench 2.0, 3.0, 4.0 and 4.1 task engineering',
     sub: 'Terminal tasks that test whether an agent can debug, explore and finish multi-step work.',
     stat: { done: 43, total: 49, pct: '87.8%' },
     bullets: [
