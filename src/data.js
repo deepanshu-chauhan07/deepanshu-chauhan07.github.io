@@ -49,7 +49,7 @@ export const projects = [
     bullets: [
       'Wrote task instructions, environment configs, reference solutions and verifier tests in the Harbor format, run in sandboxed Docker workflows.',
       'Checked that the Oracle solution passes and the untouched NOP environment fails, so every task is solvable and nothing passes by doing nothing.',
-      'Tested my own verifiers with wrong, partial and edge-case solutions so that shortcuts do not pass.',
+      'Attacked my own verifiers with malformed, partial, boundary and plausible-but-wrong solutions to close shortcuts and false positives.',
     ],
     stack: 'Harbor · Python · Docker · Oracle / NOP · verifier validation',
   },
