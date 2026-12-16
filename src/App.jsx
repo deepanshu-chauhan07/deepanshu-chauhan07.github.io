@@ -359,7 +359,7 @@ function Contact() {
 }
 
 // Touch screens have no hover, so zoom an element while the finger is on it.
-const PRESS_TARGETS = '.cert-card, .results > div, .entry-meta.strong, .explorer-metrics > div, .shot-thumbs button, .section-title, .entry-title, .subhead, .subentry-title'
+const PRESS_TARGETS = '.name, .title, .cert-card, .results > div, .entry-meta.strong, .explorer-metrics > div, .shot-thumbs button, .section-title, .entry-title, .subhead, .subentry-title'
 function useTouchZoom() {
   useEffect(() => {
     let current = null, timer = 0

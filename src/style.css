@@ -284,6 +284,11 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .shot-thumbs button { transition: opacity .2s, border-color .2s, transform .2s; }
 .shot-thumbs button:hover { transform: scale(1.06) !important; }
 @media (max-width: 760px) { .entry-meta.strong { transform-origin: left center; } }
+/* Name and title zoom on hover */
+.name, .title { width: fit-content; max-width: 100%; transform-origin: left center; transition: transform .3s ease; }
+.name:hover, .name.is-pressed { transform: scale(1.04) !important; }
+.title:hover, .title.is-pressed { transform: scale(1.06) !important; }
+
 /* Headings zoom a little, sub-headings less */
 .section-title, .entry-title, .subhead, .subentry-title, .cert-name {
   width: fit-content; max-width: 100%; transform-origin: left center; transition: transform .25s ease;
@@ -305,7 +310,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 
 
 @media (prefers-reduced-motion: reduce) {
-  .section-title, .entry-title, .subhead, .subentry-title, .cert-card, .shot-thumbs button,
+  .name, .title, .section-title, .entry-title, .subhead, .subentry-title, .cert-card, .shot-thumbs button,
   .result-num, .contract-price, .entry-meta.strong, .explorer-metrics dt { transform: none !important; }
 }
 
