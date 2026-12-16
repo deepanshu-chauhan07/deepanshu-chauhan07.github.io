@@ -278,6 +278,8 @@ export function CommandPalette({ open, setOpen, toggleTheme }) {
     { group: 'Go to', label: 'Terminal-Bench and Sentinel Ultra', run: () => go('bench-work') },
     { group: 'Go to', label: 'Experience', run: () => go('experience') },
     { group: 'Go to', label: 'Skills', run: () => go('skills') },
+    { group: 'Go to', label: 'Projects', run: () => go('projects') },
+    { group: 'Go to', label: 'Education and certifications', run: () => go('education') },
     { group: 'Go to', label: 'Contact', run: () => go('contact') },
     { group: 'Actions', label: 'Copy email address', run: async () => toast((await copyText(links.email)) ? 'Email copied' : links.email) },
     { group: 'Actions', label: 'Download resume (PDF)', run: () => window.open(links.resume, '_blank') },
