@@ -97,7 +97,7 @@ export const experience = {
 
 export const skills = [
   ['Evaluation', 'LLM evaluation, agent benchmarking, rubric-based grading, prompt engineering, quality assurance'],
-  ['Testing', 'Terminal-Bench 2.0, Harbor task format, Oracle / NOP validation, fail-to-pass and pass-to-pass, edge-case and regression testing, instruction–test alignment'],
+  ['Testing', 'Terminal-Bench 2.0, 3.0, 4.0 and 4.1, SWE-bench, Harbor task format, Oracle / NOP validation, fail-to-pass and pass-to-pass, edge-case and regression testing, instruction–test alignment'],
   ['Languages', 'Python, SQL, JavaScript, Java, HTML, CSS'],
   ['Data & ML', 'Pandas, NumPy, EDA, data cleaning, scikit-learn, Random Forest, predictive modelling'],
   ['Tools', 'Docker, Git, GitHub, FastAPI, Flask, REST APIs, LiteLLM, React, Chart.js, Render'],

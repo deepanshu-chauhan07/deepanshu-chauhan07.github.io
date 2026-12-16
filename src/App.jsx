@@ -294,7 +294,7 @@ function ContractWork() {
       </Fade>
       <div className="cert-grid contract-grid">
         <Fade className="cert-card">
-          <h3 className="cert-name">SWE-bench style tasks</h3>
+          <h3 className="cert-name">SWE-bench tasks</h3>
           <p className="cert-org">From real GitHub pull requests, Python and Java</p>
           <ul className="list contract-list">
             <li>Issue-style task text that does not leak the fix</li>
@@ -305,7 +305,7 @@ function ContractWork() {
         </Fade>
         <Fade delay={0.06} className="cert-card">
           <h3 className="cert-name">Terminal-Bench tasks</h3>
-          <p className="cert-org">Harbor format, multi-step terminal work</p>
+          <p className="cert-org">Terminal-Bench 2.0, 3.0, 4.0 and 4.1, Harbor format</p>
           <ul className="list contract-list">
             <li>Instruction, environment and reference solution</li>
             <li>Verifier tests checked against wrong and partial solutions</li>
