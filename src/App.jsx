@@ -3,7 +3,7 @@ import { motion, MotionConfig, animate, useInView, useScroll, useSpring } from '
 import {
   links, facts, pipeline, bench, projects, experience, skills, education, certs,
 } from './data.js'
-import { BenchExplorer, GatePlayground, CommandPalette, CopyEmail, ToastProvider, paletteKey } from './Interactive.jsx'
+import { BenchExplorer, GatePlayground, CommandPalette, CopyEmail, ToastProvider, paletteKey, ThemeToggle, useTheme } from './Interactive.jsx'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -49,7 +49,7 @@ function useActiveSection(ids) {
 
 const navIds = ['work', 'experience', 'skills', 'contact']
 
-function Header({ openPalette }) {
+function Header({ openPalette, theme, toggleTheme }) {
   const active = useActiveSection(navIds)
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 40 })
@@ -67,6 +67,7 @@ function Header({ openPalette }) {
           <button className="kbd-btn" onClick={openPalette} aria-label="Open command menu">
             <kbd>{paletteKey}</kbd>
           </button>
+          <ThemeToggle theme={theme} toggle={toggleTheme} />
         </nav>
       </div>
       <motion.div className="scroll-bar" style={{ scaleX }} />
@@ -286,11 +287,12 @@ function Project({ p }) {
 
 export default function App() {
   const [palette, setPalette] = useState(false)
+  const [theme, toggleTheme] = useTheme()
   return (
     <MotionConfig reducedMotion="user">
      <ToastProvider>
-      <Header openPalette={() => setPalette(true)} />
-      <CommandPalette open={palette} setOpen={setPalette} />
+      <Header openPalette={() => setPalette(true)} theme={theme} toggleTheme={toggleTheme} />
+      <CommandPalette open={palette} setOpen={setPalette} toggleTheme={toggleTheme} />
       <main id="top">
         <Intro />
 
