@@ -271,7 +271,6 @@ export function CommandPalette({ open, setOpen, toggleTheme }) {
   const input = useRef(null)
 
   const actions = useMemo(() => [
-    { group: 'Actions', label: 'Toggle dark mode', run: () => toggleTheme?.() },
     { group: 'Go to', label: 'RepoFix', run: () => go('repofix') },
     { group: 'Go to', label: 'Benchmark explorer', run: () => go('explorer') },
     { group: 'Go to', label: 'Proof gate playground', run: () => go('gate') },
