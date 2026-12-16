@@ -25,70 +25,6 @@ const Icon = {
 }
 const Arrow = () => <span className="arrow" aria-hidden="true">↗</span>
 
-const replays = [
-  {
-    label: 'replay · case B01 · gpt-oss-120b',
-    lines: [
-      ['cmd', '$ repofix fix …/issues/1'],
-      ['dim', '  "Discount applied twice when cart has a bundle item"'],
-      ['step', '› triage      bug report'],
-      ['step', '› sandbox     46 tests pass at base, no network'],
-      ['step', '› reproduce   failing test written and frozen'],
-      ['step', '› fix         3 lines changed'],
-      ['step', '› proof gate  8/8 checks passed'],
-      ['ok', '✓ draft PR opened · hidden tests 2/2'],
-    ],
-  },
-  {
-    label: 'replay · case U01 · llama3.1-8b',
-    lines: [
-      ['cmd', '$ repofix fix …/issues/23'],
-      ['dim', '  "The dashboard is really slow since last week"'],
-      ['step', '› triage      looks like a question, not a bug'],
-      ['warn', '! handed to a person · label needs-human'],
-      ['dim', '  no guessed fix, no pull request'],
-    ],
-  },
-]
-
-function AgentTerminal() {
-  const [r, setR] = useState(0)
-  const [line, setLine] = useState(0)
-  const [ch, setCh] = useState(0)
-  const reduce = useRef(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const script = replays[r].lines
-  useEffect(() => {
-    if (reduce.current) return
-    let t
-    if (line >= script.length) {
-      t = setTimeout(() => { setR(x => (x + 1) % replays.length); setLine(0); setCh(0) }, 3200)
-    } else if (ch < script[line][1].length) {
-      t = setTimeout(() => setCh(c => c + 1), script[line][0] === 'cmd' ? 38 : 14)
-    } else {
-      t = setTimeout(() => { setLine(l => l + 1); setCh(0) }, line === 0 ? 500 : 380)
-    }
-    return () => clearTimeout(t)
-  }, [r, line, ch, script])
-  const shown = reduce.current ? script.map(l => l[1]) : script.slice(0, line + 1).map((l, i) => (i < line ? l[1] : l[1].slice(0, ch)))
-  return (
-    <div className="term" aria-label="Animated replay of RepoFix runs">
-      <div className="term-bar">
-        <span className="dots" aria-hidden="true"><i /><i /><i /></span>
-        <span className="term-label">{replays[r].label}</span>
-      </div>
-      <pre className="term-body" aria-hidden="true">
-        {shown.map((txt, i) => (
-          <div key={r + '-' + i} className={`tl ${script[i][0]}`}>
-            {txt}
-            {i === shown.length - 1 && line < script.length && <span className="cursor" />}
-          </div>
-        ))}
-        {line >= script.length && <div className="tl cmd">$ <span className="cursor" /></div>}
-      </pre>
-    </div>
-  )
-}
-
 function Shots({ items }) {
   const [i, setI] = useState(0)
   const [open, setOpen] = useState(false)
@@ -149,11 +85,8 @@ function Sidebar() {
           AI Engineer
         </motion.p>
         <motion.p className="tagline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.2 }}>
-          I build AI agents and the evaluations that prove they work.
+          I build and test AI coding agents.
         </motion.p>
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35 }}>
-          <AgentTerminal />
-        </motion.div>
         <nav className="toc" aria-label="Sections">
           <ul>
             {sections.map(([id, label]) => (
@@ -208,21 +141,19 @@ function About() {
     <Section id="about" title="About">
       <div className="prose">
         <p>
-          I'm an <strong>AI engineer</strong> who works on the part of AI that most demos skip: making
-          sure the system actually works. My focus is <strong>coding agents</strong> and the
-          <strong> benchmarks, verifiers and test harnesses</strong> that measure them.
+          I'm an AI engineer. I work on AI coding agents: I build them, and I build the tests and
+          benchmarks used to check whether they really fixed the code.
         </p>
         <p>
-          At <strong>AirDawg Labs</strong> I evaluate AI coding agents on SWE-bench and Terminal-Bench
-          tasks and engineer new benchmark tasks from real pull requests: 78 submitted, 70 accepted.
-          On my own I built <a href="#repofix">RepoFix</a>, a tool-calling agent that turns a GitHub
-          issue into a tested pull request and is not allowed to open one until its fix passes an
-          eight-check proof gate.
+          At <strong>AirDawg Labs</strong> I evaluate coding agents on SWE-bench and Terminal-Bench,
+          and I create new benchmark tasks from real GitHub pull requests. 70 of the 78 tasks I have
+          submitted were accepted.
         </p>
         <p>
-          I work mostly in Python, with Docker, FastAPI, LiteLLM and pytest, and I care about
-          reproducible results, honest numbers and safety enforced in code rather than in prompts.
+          In my own time I built <a href="#repofix">RepoFix</a>, an agent that reads a bug report on
+          GitHub, fixes the code and opens a pull request only after the tests pass.
         </p>
+        <p>I mostly work with Python, Docker, FastAPI, LiteLLM and pytest.</p>
       </div>
     </Section>
   )
@@ -284,10 +215,10 @@ function Projects() {
           { src: '/shots/repofix-runs.webp', caption: 'All runs, with state, pull request, duration and tokens' },
         ]} />
         <p className="card-text">
-          Turns a GitHub issue into a tested draft pull request. It reproduces the bug with a failing
-          test in a network-less Docker sandbox, freezes that test, then fixes the code with a
-          tool-calling agent. An eight-check proof gate runs the suite three times and decides from
-          test results alone. A person always merges.
+          RepoFix takes a bug report from GitHub and tries to fix it. It first writes a test that
+          shows the bug, then changes the code until that test passes, all inside a Docker container
+          with no internet access. Eight checks must pass before it opens a draft pull request, and a
+          person reviews and merges it.
         </p>
         <div className="metrics">
           <div><strong>17/22</strong><span>bugs fixed</span></div>
@@ -296,9 +227,9 @@ function Projects() {
           <div><strong>400+</strong><span>tests</span></div>
         </div>
         <ul className="bullets">
-          <li>25-case benchmark (22 planted bugs, 4 with prompt injection, 3 that must not be fixed), scored with hidden tests the agent never sees.</li>
-          <li>Compared gpt-oss-120b (Groq) with local Llama 3.1 8B and Qwen 2.5 Coder 7B: the small models fixed nothing but never opened a wrong PR.</li>
-          <li>Fixed real model-integration bugs: malformed tool calls from gpt-oss and tool calls returned as plain JSON text by Qwen.</li>
+          <li>Tested on 25 cases: 22 bugs (4 of them with hidden prompt-injection text) and 3 issues that should not be fixed. Results are checked with tests the agent cannot see.</li>
+          <li>With gpt-oss-120b it fixed 17 of the 22 bugs. Llama 3.1 8B and Qwen 2.5 Coder 7B fixed none, but no model opened a wrong pull request.</li>
+          <li>Fixed two model problems found during testing: broken tool calls from gpt-oss, and tool calls sent as plain text by Qwen.</li>
         </ul>
         <Chips items={['Python', 'FastAPI', 'LiteLLM', 'Docker', 'GitHub App', 'SQLite', 'pytest']} />
         <div id="gate" />
@@ -308,7 +239,10 @@ function Projects() {
 
       <Card aside={<>Project</>}>
         <h3 className="card-title"><a href={sales.links[0][1]}>{sales.title} <Arrow /></a></h3>
-        <Shots items={[{ src: '/shots/salesiq.webp', caption: 'SalesIQ live on Render: sign-in screen' }]} />
+        <Shots items={[
+          { src: '/shots/salesiq-dashboard.webp', caption: 'SalesIQ dashboard after uploading the sample furniture dataset (1,000 products)' },
+          { src: '/shots/salesiq-charts.webp', caption: 'Top products by predicted sales, and price against sales' },
+        ]} />
         <p className="card-text">{sales.sub} {sales.bullets.join(' ')}</p>
         <p className="inline-links">
           {sales.links.map(([label, href]) => <a key={href} href={href}>{label} <Arrow /></a>)}
@@ -357,11 +291,7 @@ function Contact() {
   return (
     <Section id="contact" title="Contact">
       <div className="prose">
-        <p>
-          I'm looking for <strong>AI engineer</strong> roles, including AI evaluation and
-          forward-deployed engineering. If you are hiring or want to talk about agents and evals,
-          email me.
-        </p>
+        <p>I'm looking for AI engineer roles. The best way to reach me is email.</p>
       </div>
       <p className="contact-mail">
         <a href={`mailto:${links.email}`}>{links.email}</a>
