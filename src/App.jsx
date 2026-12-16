@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { motion, MotionConfig, AnimatePresence } from 'framer-motion'
 import { links, projects, experience, skills, education, certs } from './data.js'
 import { BenchExplorer, GatePlayground, CommandPalette, ToastProvider, CopyEmail } from './Interactive.jsx'
-import NeuralBackground from './NeuralBackground.jsx'
 
 function Fade({ children, delay = 0, as = 'div', ...rest }) {
   const M = motion[as]
@@ -310,7 +309,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
-        <NeuralBackground />
         <Header />
         <CommandPalette open={palette} setOpen={setPalette} />
         <main id="top">

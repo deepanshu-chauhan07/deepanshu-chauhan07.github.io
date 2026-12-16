@@ -2,7 +2,7 @@ export const links = {
   email: 'deepanshuchauhan2709@gmail.com',
   github: 'https://github.com/deepanshu-chauhan07',
   linkedin: 'https://www.linkedin.com/in/deepanshu-chauhan-a1843a306',
-  resume: '/Deepanshu_Chauhan_Resume.pdf',
+  resume: '/Deepanshu_Chauhan_Resume.pdf?v=3',
   repofix: 'https://github.com/deepanshu-chauhan07/repofix',
 }
 
