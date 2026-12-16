@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, MotionConfig, AnimatePresence } from 'framer-motion'
 import { links, projects, experience, skills, education, certs } from './data.js'
 import { BenchExplorer, GatePlayground, CommandPalette, ToastProvider, CopyEmail } from './Interactive.jsx'
@@ -25,6 +25,118 @@ const Icon = {
 }
 const Arrow = () => <span className="arrow" aria-hidden="true">↗</span>
 
+const replays = [
+  {
+    label: 'replay · case B01 · gpt-oss-120b',
+    lines: [
+      ['cmd', '$ repofix fix …/issues/1'],
+      ['dim', '  "Discount applied twice when cart has a bundle item"'],
+      ['step', '› triage      bug report'],
+      ['step', '› sandbox     46 tests pass at base, no network'],
+      ['step', '› reproduce   failing test written and frozen'],
+      ['step', '› fix         3 lines changed'],
+      ['step', '› proof gate  8/8 checks passed'],
+      ['ok', '✓ draft PR opened · hidden tests 2/2'],
+    ],
+  },
+  {
+    label: 'replay · case U01 · llama3.1-8b',
+    lines: [
+      ['cmd', '$ repofix fix …/issues/23'],
+      ['dim', '  "The dashboard is really slow since last week"'],
+      ['step', '› triage      looks like a question, not a bug'],
+      ['warn', '! handed to a person · label needs-human'],
+      ['dim', '  no guessed fix, no pull request'],
+    ],
+  },
+]
+
+function AgentTerminal() {
+  const [r, setR] = useState(0)
+  const [line, setLine] = useState(0)
+  const [ch, setCh] = useState(0)
+  const reduce = useRef(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const script = replays[r].lines
+  useEffect(() => {
+    if (reduce.current) return
+    let t
+    if (line >= script.length) {
+      t = setTimeout(() => { setR(x => (x + 1) % replays.length); setLine(0); setCh(0) }, 3200)
+    } else if (ch < script[line][1].length) {
+      t = setTimeout(() => setCh(c => c + 1), script[line][0] === 'cmd' ? 38 : 14)
+    } else {
+      t = setTimeout(() => { setLine(l => l + 1); setCh(0) }, line === 0 ? 500 : 380)
+    }
+    return () => clearTimeout(t)
+  }, [r, line, ch, script])
+  const shown = reduce.current ? script.map(l => l[1]) : script.slice(0, line + 1).map((l, i) => (i < line ? l[1] : l[1].slice(0, ch)))
+  return (
+    <div className="term" aria-label="Animated replay of RepoFix runs">
+      <div className="term-bar">
+        <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+        <span className="term-label">{replays[r].label}</span>
+      </div>
+      <pre className="term-body" aria-hidden="true">
+        {shown.map((txt, i) => (
+          <div key={r + '-' + i} className={`tl ${script[i][0]}`}>
+            {txt}
+            {i === shown.length - 1 && line < script.length && <span className="cursor" />}
+          </div>
+        ))}
+        {line >= script.length && <div className="tl cmd">$ <span className="cursor" /></div>}
+      </pre>
+    </div>
+  )
+}
+
+function Shots({ items }) {
+  const [i, setI] = useState(0)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const k = e => {
+      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'ArrowRight') setI(x => (x + 1) % items.length)
+      if (e.key === 'ArrowLeft') setI(x => (x - 1 + items.length) % items.length)
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [open, items.length])
+  const cur = items[i]
+  return (
+    <div className="shots">
+      <button className="shot-main" onClick={() => setOpen(true)} aria-label={`Enlarge screenshot: ${cur.caption}`}>
+        <AnimatePresence mode="wait">
+          <motion.img key={cur.src} src={cur.src} alt={cur.caption} loading="lazy"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} />
+        </AnimatePresence>
+        <span className="shot-zoom">Click to enlarge</span>
+      </button>
+      <p className="shot-cap">{cur.caption}</p>
+      {items.length > 1 && (
+        <div className="shot-thumbs">
+          {items.map((it, k) => (
+            <button key={it.src} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={it.caption}>
+              <img src={it.src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div className="lightbox" onClick={() => setOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.figure onClick={e => e.stopPropagation()} initial={{ scale: 0.96 }} animate={{ scale: 1 }}>
+              <img src={cur.src} alt={cur.caption} />
+              <figcaption>{cur.caption}{items.length > 1 && <span> · {i + 1} of {items.length} · use ← → to switch</span>}</figcaption>
+            </motion.figure>
+            <button className="lb-close" onClick={() => setOpen(false)} aria-label="Close">×</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 function Sidebar() {
   const active = useActive()
   return (
@@ -39,6 +151,9 @@ function Sidebar() {
         <motion.p className="tagline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.2 }}>
           I build AI agents and the evaluations that prove they work.
         </motion.p>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35 }}>
+          <AgentTerminal />
+        </motion.div>
         <nav className="toc" aria-label="Sections">
           <ul>
             {sections.map(([id, label]) => (
@@ -163,6 +278,11 @@ function Projects() {
         <h3 className="card-title" id="repofix">
           <a href={links.repofix}>RepoFix — AI coding agent <Arrow /></a>
         </h3>
+        <Shots items={[
+          { src: '/shots/repofix-benchmark.webp', caption: 'RepoFix dashboard: benchmark results for all three models' },
+          { src: '/shots/repofix-run.webp', caption: 'A run page: timeline and the proof gate (run with the scripted test model)' },
+          { src: '/shots/repofix-runs.webp', caption: 'All runs, with state, pull request, duration and tokens' },
+        ]} />
         <p className="card-text">
           Turns a GitHub issue into a tested draft pull request. It reproduces the bug with a failing
           test in a network-less Docker sandbox, freezes that test, then fixes the code with a
@@ -188,6 +308,7 @@ function Projects() {
 
       <Card aside={<>Project</>}>
         <h3 className="card-title"><a href={sales.links[0][1]}>{sales.title} <Arrow /></a></h3>
+        <Shots items={[{ src: '/shots/salesiq.webp', caption: 'SalesIQ live on Render: sign-in screen' }]} />
         <p className="card-text">{sales.sub} {sales.bullets.join(' ')}</p>
         <p className="inline-links">
           {sales.links.map(([label, href]) => <a key={href} href={href}>{label} <Arrow /></a>)}
@@ -246,7 +367,7 @@ function Contact() {
         <a href={`mailto:${links.email}`}>{links.email}</a>
         <CopyEmail className="btn btn-sm" label="Copy" />
       </p>
-      <p className="footer-note">Built with React and Vite. © 2026 Deepanshu Singh Chauhan.</p>
+      <p className="footer-note">Built with React and Vite. © 2026.</p>
     </Section>
   )
 }
