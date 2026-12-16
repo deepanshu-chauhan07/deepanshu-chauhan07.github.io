@@ -285,6 +285,7 @@ function Education() {
 
 function ContractWork() {
   const subject = encodeURIComponent('Benchmark task contract')
+  const sample = encodeURIComponent('Sample benchmark task request')
   return (
     <Section id="contract" title="Contract work">
       <Fade as="p" className="contract-intro">
@@ -300,7 +301,7 @@ function ContractWork() {
             <li>Fail-to-pass and pass-to-pass tests that cover the whole PR</li>
             <li>Oracle patch and a Docker environment that builds</li>
           </ul>
-          <p className="contract-price">$60–80 <span>per task</span></p>
+          <p className="contract-price">$60–70 <span>per task</span></p>
         </Fade>
         <Fade delay={0.06} className="cert-card">
           <h3 className="cert-name">Terminal-Bench tasks</h3>
@@ -310,15 +311,19 @@ function ContractWork() {
             <li>Verifier tests checked against wrong and partial solutions</li>
             <li>Oracle passes and the untouched NOP run fails</li>
           </ul>
-          <p className="contract-price">$60–80 <span>per task</span></p>
+          <p className="contract-price">$70–80 <span>per task</span></p>
         </Fade>
       </div>
       <Fade>
         <p className="contract-note">
           Price depends on task difficulty. Every task is run locally before delivery, and I revise it after reviewer feedback at no extra cost.
         </p>
+        <p className="contract-note">
+          Want to check quality first? Email me and I will send a sample task.
+        </p>
         <p className="contract-cta">
           <a className="btn btn-primary" href={`mailto:${links.email}?subject=${subject}`}>Email me about a task</a>
+          <a className="btn" href={`mailto:${links.email}?subject=${sample}`}>Ask for a sample task</a>
         </p>
       </Fade>
     </Section>

@@ -34,12 +34,12 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 
 /* Top bar */
 .topbar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); transition: background-color .2s, border-color .2s; }
-.topbar-row { display: flex; align-items: center; gap: 28px; height: 60px; }
-.topbar-name { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; white-space: nowrap; margin-right: auto; }
+.topbar-row { display: flex; align-items: center; gap: 24px; height: 60px; }
+.topbar-name { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; white-space: nowrap; margin-right: auto; }
 .topbar-name:hover { text-decoration: none; }
 .topbar-name { opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
 .topbar-name.is-visible { opacity: 1; visibility: visible; }
-.topbar-links { display: flex; gap: 20px; white-space: nowrap; }
+.topbar-links { display: flex; gap: 18px; white-space: nowrap; }
 .topbar-links a { color: var(--text-2); font-size: 15px; }
 .topbar-links a:hover { color: var(--text); }
 
@@ -130,7 +130,8 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .contract-price { margin-top: auto; padding-top: 10px; font-size: 22px; font-weight: 700; color: var(--text); }
 .contract-price span { font-size: 15px; font-weight: 500; color: var(--muted); }
 .contract-note { color: var(--muted); font-size: 15.5px; max-width: 700px; }
-.contract-cta { margin-top: 18px; margin-bottom: 16px; }
+.contract-note + .contract-note { margin-top: 8px; }
+.contract-cta { margin-top: 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
 .cert-link { display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 600; }
 
 /* Contact & footer */
