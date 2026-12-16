@@ -119,8 +119,9 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 
 /* Certifications */
 .cert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 40px; }
-.cert-card { border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; background: var(--bg); transition: border-color .2s, transform .2s; }
-.cert-card:hover { border-color: var(--muted); transform: translateY(-2px); }
+.cert-card { border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; background: var(--bg); transition: border-color .25s, transform .25s ease, box-shadow .25s; }
+.cert-card:hover { border-color: var(--muted); transform: scale(1.03); box-shadow: 0 10px 28px rgba(17, 20, 24, 0.10); }
+.cert-card:active { transform: scale(1.015); }
 .cert-name { font-size: 18px; font-weight: 700; }
 .cert-org { color: var(--muted); font-size: 15px; margin-top: 2px; }
 .contract-intro { color: var(--text-2); max-width: 700px; margin-bottom: 24px; }
@@ -266,4 +267,24 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px;
   .container { padding: 0 16px; }
   .topbar-name { font-size: 15.5px; }
   .topbar-row { gap: 12px; }
+}
+
+/* Hover zoom on key numbers */
+.result-num, .contract-price, .entry-meta.strong, .explorer-metrics dt {
+  display: inline-block; transform-origin: left center; transition: transform .25s ease;
+}
+.entry-meta.strong { transform-origin: right center; }
+.results > div { transition: background-color .25s; }
+.results > div:hover { background: var(--bg-soft); }
+.results > div:hover .result-num,
+.cert-card:hover .contract-price,
+.entry-meta.strong:hover,
+.explorer-metrics > div:hover dt { transform: scale(1.12); }
+.shot-thumbs button { transition: opacity .2s, border-color .2s, transform .2s; }
+.shot-thumbs button:hover { transform: scale(1.06); }
+@media (max-width: 760px) { .entry-meta.strong { transform-origin: left center; } }
+@media (prefers-reduced-motion: reduce) {
+  .cert-card:hover, .cert-card:active, .shot-thumbs button:hover,
+  .results > div:hover .result-num, .cert-card:hover .contract-price,
+  .entry-meta.strong:hover, .explorer-metrics > div:hover dt { transform: none; }
 }
