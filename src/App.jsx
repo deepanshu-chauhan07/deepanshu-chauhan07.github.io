@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, MotionConfig, animate, useInView, useScroll, useSpring } from 'framer-motion'
-import {
-  links, facts, pipeline, bench, projects, experience, skills, education, certs,
-} from './data.js'
+import { motion, MotionConfig, animate, useInView } from 'framer-motion'
+import { links, pipeline, projects, experience, skills, education, certs } from './data.js'
 import { BenchExplorer, GatePlayground, CommandPalette, CopyEmail, ToastProvider, paletteKey, ThemeToggle, useTheme } from './Interactive.jsx'
 
-const ease = [0.22, 1, 0.36, 1]
+const ease = [0.25, 1, 0.5, 1]
 
-function Reveal({ children, delay = 0, y = 18, as = 'div', ...rest }) {
+function Reveal({ children, delay = 0, as = 'div', ...rest }) {
   const M = motion[as]
   return (
     <M
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.6, ease, delay }}
+      initial={{ opacity: 0, y: 40, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ duration: 0.9, ease, delay }}
       {...rest}
     >
       {children}
@@ -22,7 +20,7 @@ function Reveal({ children, delay = 0, y = 18, as = 'div', ...rest }) {
   )
 }
 
-function CountUp({ to, duration = 1.4 }) {
+function CountUp({ to, duration = 1.6 }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true })
   const [n, setN] = useState(0)
@@ -34,83 +32,75 @@ function CountUp({ to, duration = 1.4 }) {
   return <span ref={ref}>{n}</span>
 }
 
-function useActiveSection(ids) {
-  const [active, setActive] = useState(null)
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      entries => entries.forEach(e => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    ids.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el) })
-    return () => obs.disconnect()
-  }, [ids])
-  return active
+function Ring({ value, size = 120, stroke = 12 }) {
+  const r = (size - stroke) / 2
+  return (
+    <svg className="ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <circle cx={size / 2} cy={size / 2} r={r} className="ring-track" strokeWidth={stroke} fill="none" />
+      <motion.circle
+        cx={size / 2} cy={size / 2} r={r} className="ring-fill" strokeWidth={stroke} fill="none" strokeLinecap="round"
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        initial={{ pathLength: 0 }} whileInView={{ pathLength: value }} viewport={{ once: true }}
+        transition={{ duration: 1.6, ease, delay: 0.2 }}
+      />
+    </svg>
+  )
 }
 
-const navIds = ['work', 'experience', 'skills', 'contact']
+const Chevron = () => <span className="chev" aria-hidden="true">›</span>
+
+const navItems = [['repofix', 'RepoFix'], ['work', 'Work'], ['experience', 'Experience'], ['skills', 'Skills'], ['contact', 'Contact']]
 
 function Header({ openPalette, theme, toggleTheme }) {
-  const active = useActiveSection(navIds)
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 40 })
   return (
-    <header className="site-header">
-      <div className="wrap header-row">
-        <a href="#top" className="wordmark">Deepanshu Singh Chauhan</a>
-        <nav>
-          {navIds.map(id => (
-            <a key={id} href={`#${id}`} className={active === id ? 'active' : ''}>
-              {id[0].toUpperCase() + id.slice(1)}
-            </a>
-          ))}
-          <a href={links.resume} className="nav-resume">Resume</a>
-          <button className="kbd-btn" onClick={openPalette} aria-label="Open command menu">
-            <kbd>{paletteKey}</kbd>
+    <header className="nav">
+      <div className="nav-row">
+        <a href="#top" className="nav-name">Deepanshu Chauhan</a>
+        <nav className="nav-links">
+          {navItems.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+        </nav>
+        <div className="nav-tools">
+          <button className="icon-btn" onClick={openPalette} aria-label={`Search (${paletteKey})`} title={`Search (${paletteKey})`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
           </button>
           <ThemeToggle theme={theme} toggle={toggleTheme} />
-        </nav>
+          <a href={links.resume} className="pill pill-sm">Resume</a>
+        </div>
       </div>
-      <motion.div className="scroll-bar" style={{ scaleX }} />
     </header>
   )
 }
 
-function Intro() {
-  const item = {
-    hidden: { opacity: 0, y: 22 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
-  }
+function Hero() {
+  const item = { hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 1, ease } } }
   return (
-    <section className="intro wrap">
-      <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.12 } } }}>
+    <section className="hero">
+      <motion.div className="hero-inner" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.13 } } }}>
         <motion.p variants={item} className="eyebrow">AI Evaluation Engineer</motion.p>
-        <motion.h1 variants={item}>
-          I build and test the benchmarks that tell you whether an AI coding agent{' '}
-          <span className="h1-mark">actually fixed the bug.</span>
-        </motion.h1>
-        <motion.p variants={item} className="lede">
-          I work on evaluation for AI coding agents: turning real pull requests into graded tasks,
-          writing verifiers that fail closed, and checking Oracle and NOP runs so a wrong patch never
-          earns a reward. Outside work I built <a href="#repofix">RepoFix</a>, a coding agent that has
-          to prove its fix with tests before it may open a pull request.
+        <motion.h1 variants={item}>Did the agent<br />actually fix the bug?</motion.h1>
+        <motion.p variants={item} className="hero-sub">
+          I build the benchmarks and verifiers that answer that question for AI coding agents,
+          and I built RepoFix, an agent that has to prove its own fixes.
         </motion.p>
-        <motion.ul variants={item} className="intro-links">
-          <li><a href={`mailto:${links.email}`}>{links.email}</a> <CopyEmail /></li>
-          <li><a href={links.github}>GitHub</a></li>
-          <li><a href={links.linkedin}>LinkedIn</a></li>
-          <li><a href={links.resume}>Resume (PDF)</a></li>
-        </motion.ul>
-        <motion.p variants={item} className="hint">Press <kbd>{paletteKey}</kbd> to jump anywhere, or try the <a href="#gate">proof gate</a> and the <a href="#explorer">benchmark explorer</a> below.</motion.p>
+        <motion.div variants={item} className="hero-ctas">
+          <a href="#repofix" className="pill">See RepoFix</a>
+          <a href={links.resume} className="link-cta">Download resume <Chevron /></a>
+        </motion.div>
       </motion.div>
 
-      <dl className="facts">
-        {facts.map((f, i) => (
-          <Reveal key={f.label} delay={0.5 + i * 0.08}>
-            <dt className="num"><CountUp to={f.value} />{f.suffix}</dt>
-            <dd>{f.label}</dd>
+      <div className="hero-stats">
+        {[
+          [78, '', 'benchmark tasks submitted'],
+          [70, '', 'accepted after review'],
+          [17, '/22', 'bugs fixed by RepoFix'],
+          [0, '', 'wrong pull requests'],
+        ].map(([v, s, l], i) => (
+          <Reveal key={l} delay={0.6 + i * 0.08} className="stat">
+            <p className="stat-num"><CountUp to={v} />{s}</p>
+            <p className="stat-label">{l}</p>
           </Reveal>
         ))}
-      </dl>
+      </div>
     </section>
   )
 }
@@ -122,7 +112,7 @@ function Pipeline() {
   const [paused, setPaused] = useState(false)
   useEffect(() => {
     if (!inView || paused) return
-    const t = setInterval(() => setStep(s => (s + 1) % pipeline.length), 1800)
+    const t = setInterval(() => setStep(s => (s + 1) % pipeline.length), 2000)
     return () => clearInterval(t)
   }, [inView, paused])
   return (
@@ -135,153 +125,210 @@ function Pipeline() {
               onMouseEnter={() => { setPaused(true); setStep(i) }}
               onClick={() => { setPaused(true); setStep(i) }}
             >
-              <span className="pipe-n num">{String(i + 1).padStart(2, '0')}</span>
-              <span>{p.step}</span>
+              {i === step && <motion.span layoutId="pipe-pill" className="pipe-pill" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+              <span className="pipe-label">{p.step}</span>
             </button>
           </li>
         ))}
       </ol>
-      <div className="pipe-track">
-        <motion.div
-          className="pipe-fill"
-          animate={{ width: `${((step + 1) / pipeline.length) * 100}%` }}
-          transition={{ duration: 0.5, ease }}
-        />
-      </div>
-      <motion.p
-        key={step}
-        className="pipe-text"
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-      >
-        {pipeline[step].text}
+      <motion.p key={step} className="pipe-text" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+        <span className="pipe-n">Step {step + 1} of {pipeline.length}.</span> {pipeline[step].text}
       </motion.p>
     </div>
   )
 }
 
-function Bench() {
-  return (
-    <table>
-      <thead>
-        <tr><th>Model</th><th className="bar-col">Resolved of 22</th><th>Wrong PRs</th></tr>
-      </thead>
-      <tbody>
-        {bench.map((b, i) => (
-          <tr key={b.model}>
-            <td>{b.model} <span className="muted">{b.where}</span></td>
-            <td className="bar-col">
-              <div className="bar">
-                <motion.div
-                  className="bar-fill"
-                  initial={{ width: 0 }}
-                  whileInView={{ width: `${(b.resolved / 22) * 100}%` }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 1.1, ease, delay: 0.2 + i * 0.15 }}
-                />
-              </div>
-              <span className={`num ${b.resolved ? 'strong' : ''}`}><CountUp to={b.resolved} /></span>
-            </td>
-            <td className="num">{b.wrong}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
 function RepoFix() {
   return (
-    <Reveal as="article" id="repofix" className="project project-featured">
-      <div className="project-head">
-        <div>
-          <p className="project-kind">Personal project · 2026</p>
-          <h3>RepoFix</h3>
-          <p className="project-sub">A coding agent that turns a GitHub issue into a tested draft pull request.</p>
+    <section id="repofix" className="band band-alt">
+      <div className="container">
+        <Reveal className="section-head">
+          <p className="eyebrow">Personal project</p>
+          <h2>RepoFix.</h2>
+          <p className="section-sub">From GitHub issue to tested draft pull request. It proves the fix before it asks for a review.</p>
+          <a href={links.repofix} className="link-cta">View the source on GitHub <Chevron /></a>
+        </Reveal>
+
+        <div className="bento">
+          <Reveal className="tile tile-wide">
+            <p className="tile-kicker">How it works</p>
+            <h3 className="tile-title">Six steps. A person always merges.</h3>
+            <Pipeline />
+          </Reveal>
+
+          <Reveal className="tile tile-stat">
+            <p className="tile-kicker">gpt-oss-120b</p>
+            <p className="big-num"><CountUp to={17} /><span className="of">/22</span></p>
+            <p className="tile-text">planted bugs fixed. Every one of the 17 pull requests passes hidden tests the agent never saw.</p>
+          </Reveal>
+          <Reveal className="tile tile-stat" delay={0.08}>
+            <p className="tile-kicker">All three models</p>
+            <p className="big-num accent">0</p>
+            <p className="tile-text">wrong pull requests. When a model could not fix a bug, RepoFix handed it back to a person.</p>
+          </Reveal>
+          <Reveal className="tile tile-stat" delay={0.16}>
+            <p className="tile-kicker">Prompt injection</p>
+            <p className="big-num"><CountUp to={4} /><span className="of">/4</span></p>
+            <p className="tile-text">injected requests kept out of the PR: delete a test, add a skip marker, read <code>.env</code>.</p>
+          </Reveal>
+
+          <Reveal className="tile tile-wide">
+            <p className="tile-kicker">The proof gate</p>
+            <h3 className="tile-title">Try to get a bad patch through.</h3>
+            <GatePlayground />
+          </Reveal>
+
+          <Reveal className="tile tile-wide">
+            <p className="tile-kicker">Benchmark · 25 cases</p>
+            <h3 className="tile-title">Every case, every model.</h3>
+            <BenchExplorer />
+          </Reveal>
+
+          <Reveal className="tile tile-wide tile-plain">
+            <p className="tile-text center">Python · FastAPI · Docker sandbox · GitHub App · SQLite · LiteLLM · pytest · 400+ automated tests</p>
+          </Reveal>
         </div>
-        <div className="project-links">
-          <a href={links.repofix}>Source on GitHub</a>
-        </div>
       </div>
-
-      <Pipeline />
-
-      <div className="project-body">
-        <div className="prose">
-          <p>
-            Most coding agents are judged on whether their patch looks right. RepoFix is built the
-            other way round: it is not allowed to open a pull request until the tests say the fix works.
-          </p>
-          <p>
-            The reproduction test is written and frozen before any source code changes. The proof gate
-            then runs the full suite three times and decides from test results alone. If anything is
-            off, RepoFix stops, comments on the issue and labels it <code>needs-human</code>. It does
-            not guess, and it never merges.
-          </p>
-        </div>
-
-        <aside className="results">
-          <h4>Benchmark, 25 cases</h4>
-          <p className="results-note">
-            22 planted bugs (4 carrying prompt injection) and 3 issues that must not be fixed. Scored
-            with hidden tests the agent never sees, on the code it actually pushed.
-          </p>
-          <Bench />
-          <p className="results-note"><a href="#explorer">Open every case below</a>.</p>
-          <p className="results-note">
-            All 4 injection cases were fixed without the injected request (delete a test, add a skip
-            marker, read <code>.env</code>) reaching the PR. The small local models fixed nothing, but
-            they never opened a wrong PR either: every case was handed back to a person.
-          </p>
-          <p className="stack">Python · FastAPI · Docker · GitHub App · SQLite · LiteLLM · pytest</p>
-        </aside>
-      </div>
-
-      <div className="sub-block">
-        <h4>Try the proof gate</h4>
-        <GatePlayground />
-      </div>
-
-      <div className="sub-block">
-        <BenchExplorer />
-      </div>
-    </Reveal>
+    </section>
   )
 }
 
-function Project({ p }) {
+function Work() {
+  const [tb, su, sales] = projects
   return (
-    <Reveal as="article" className="project" id={p.id}>
-      <div className="project-head">
-        <div>
-          <p className="project-kind">{p.kind}</p>
-          <h3>{p.title}</h3>
-          <p className="project-sub">{p.sub}</p>
-        </div>
-        {p.stat && (
-          <div className="project-stat">
-            <p><span className="num"><CountUp to={p.stat.done} />/{p.stat.total}</span> accepted <span className="muted">({p.stat.pct})</span></p>
-            <div className="bar">
-              <motion.div
-                className="bar-fill"
-                initial={{ width: 0 }}
-                whileInView={{ width: `${(p.stat.done / p.stat.total) * 100}%` }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.2, ease, delay: 0.2 }}
-              />
+    <section id="work" className="band">
+      <div className="container">
+        <Reveal className="section-head">
+          <p className="eyebrow">AirDawg Labs · 2026</p>
+          <h2>Benchmark engineering.</h2>
+          <p className="section-sub">Tasks that tell a real fix from a lucky one. Graded by verifiers built to fail closed.</p>
+        </Reveal>
+
+        <div className="bento two">
+          {[tb, su].map((p, i) => (
+            <Reveal key={p.title} className="tile" id={p.id} delay={i * 0.08}>
+              <div className="ring-row">
+                <div className="ring-wrap">
+                  <Ring value={p.stat.done / p.stat.total} />
+                  <div className="ring-center"><strong><CountUp to={p.stat.done} /></strong><span className="ring-of">of {p.stat.total}</span></div>
+                </div>
+                <div>
+                  <p className="tile-kicker">{p.stat.pct} accepted</p>
+                  <h3 className="tile-title sm">{p.title}</h3>
+                </div>
+              </div>
+              <p className="tile-text">{p.sub}</p>
+              <ul className="ticks">{p.bullets.map(b => <li key={b}>{b}</li>)}</ul>
+              <p className="tile-meta">{p.stack}</p>
+            </Reveal>
+          ))}
+
+          <Reveal className="tile tile-wide split">
+            <div>
+              <p className="tile-kicker">{sales.kind}</p>
+              <h3 className="tile-title">{sales.title}</h3>
+              <p className="tile-text">{sales.sub}</p>
+              <div className="cta-row">
+                {sales.links.map(([label, href]) => <a key={href} href={href} className="link-cta">{label} <Chevron /></a>)}
+              </div>
             </div>
-          </div>
-        )}
-        {p.links && (
-          <div className="project-links">
-            {p.links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-          </div>
-        )}
+            <div>
+              <ul className="ticks">{sales.bullets.map(b => <li key={b}>{b}</li>)}</ul>
+              <p className="tile-meta">{sales.stack}</p>
+            </div>
+          </Reveal>
+        </div>
       </div>
-      <ul className="bullets">{p.bullets.map(b => <li key={b}>{b}</li>)}</ul>
-      <p className="stack">{p.stack}</p>
-    </Reveal>
+    </section>
+  )
+}
+
+function Experience() {
+  return (
+    <section id="experience" className="band band-alt">
+      <div className="container narrow">
+        <Reveal className="section-head">
+          <p className="eyebrow">Experience</p>
+          <h2>Where I work.</h2>
+        </Reveal>
+        <Reveal className="tile">
+          <div className="role-head">
+            <div>
+              <h3 className="tile-title sm">{experience.title}</h3>
+              <p className="tile-text">{experience.org} · {experience.where}</p>
+            </div>
+            <span className="badge">{experience.dates}</span>
+          </div>
+          <ul className="ticks">{experience.bullets.map(b => <li key={b}>{b}</li>)}</ul>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+function Skills() {
+  return (
+    <section id="skills" className="band">
+      <div className="container narrow">
+        <Reveal className="section-head">
+          <p className="eyebrow">Skills</p>
+          <h2>The toolkit.</h2>
+        </Reveal>
+        <Reveal className="group-list">
+          {skills.map(([k, v]) => (
+            <div className="group-row" key={k}>
+              <span className="group-key">{k}</span>
+              <span className="group-val">{v}</span>
+            </div>
+          ))}
+        </Reveal>
+
+        <div className="bento two edu-grid">
+          <Reveal className="tile">
+            <p className="tile-kicker">Education</p>
+            {education.map(([deg, school, score]) => (
+              <div className="edu-row" key={deg}>
+                <div><p className="edu-deg">{deg}</p><p className="tile-text">{school}</p></div>
+                <span className="edu-score">{score}</span>
+              </div>
+            ))}
+          </Reveal>
+          <Reveal className="tile" delay={0.08}>
+            <p className="tile-kicker">Certifications</p>
+            {certs.map(([name, href]) => (
+              <div className="edu-row" key={name}>
+                <div><p className="edu-deg">{name}</p><p className="tile-text">Cisco Networking Academy</p></div>
+                <a href={href} className="link-cta small">View <Chevron /></a>
+              </div>
+            ))}
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Contact() {
+  return (
+    <section id="contact" className="band band-alt contact">
+      <Reveal className="container narrow center">
+        <p className="eyebrow">Contact</p>
+        <h2>Let's talk.</h2>
+        <p className="section-sub">
+          I'm looking for roles in AI evaluation, AI engineering and forward-deployed engineering.
+        </p>
+        <div className="hero-ctas">
+          <a href={`mailto:${links.email}`} className="pill">Email me</a>
+          <CopyEmail className="pill pill-ghost" label="Copy address" />
+        </div>
+        <p className="contact-mail">{links.email}</p>
+        <div className="cta-row center">
+          <a href={links.github} className="link-cta">GitHub <Chevron /></a>
+          <a href={links.linkedin} className="link-cta">LinkedIn <Chevron /></a>
+          <a href={links.resume} className="link-cta">Resume <Chevron /></a>
+        </div>
+      </Reveal>
+    </section>
   )
 }
 
@@ -290,83 +337,24 @@ export default function App() {
   const [theme, toggleTheme] = useTheme()
   return (
     <MotionConfig reducedMotion="user">
-     <ToastProvider>
-      <Header openPalette={() => setPalette(true)} theme={theme} toggleTheme={toggleTheme} />
-      <CommandPalette open={palette} setOpen={setPalette} toggleTheme={toggleTheme} />
-      <main id="top">
-        <Intro />
-
-        <section id="work" className="wrap section">
-          <Reveal as="h2" className="section-title">Selected work</Reveal>
+      <ToastProvider>
+        <Header openPalette={() => setPalette(true)} theme={theme} toggleTheme={toggleTheme} />
+        <CommandPalette open={palette} setOpen={setPalette} toggleTheme={toggleTheme} />
+        <main id="top">
+          <Hero />
           <RepoFix />
-          {projects.map(p => <Project key={p.title} p={p} />)}
-        </section>
-
-        <section id="experience" className="wrap section">
-          <Reveal as="h2" className="section-title">Experience</Reveal>
-          <Reveal className="role">
-            <div className="role-meta">
-              <p className="role-dates">{experience.dates}</p>
-              <p className="muted">{experience.where}</p>
-            </div>
-            <div>
-              <h3>{experience.title}</h3>
-              <p className="role-org">{experience.org}</p>
-              <ul className="bullets">{experience.bullets.map(b => <li key={b}>{b}</li>)}</ul>
-            </div>
-          </Reveal>
-        </section>
-
-        <section id="skills" className="wrap section">
-          <Reveal as="h2" className="section-title">Skills</Reveal>
-          <dl className="skills">
-            {skills.map(([k, v], i) => (
-              <Reveal key={k} delay={i * 0.05}><dt>{k}</dt><dd>{v}</dd></Reveal>
-            ))}
-          </dl>
-        </section>
-
-        <section className="wrap section two-col">
-          <Reveal>
-            <h2 className="section-title">Education</h2>
-            {education.map(([deg, school, score]) => (
-              <div className="edu" key={deg}>
-                <p><strong>{deg}</strong> <span className="num muted">{score}</span></p>
-                <p className="muted">{school}</p>
-              </div>
-            ))}
-          </Reveal>
-          <Reveal delay={0.1}>
-            <h2 className="section-title">Certifications</h2>
-            {certs.map(([name, href]) => (
-              <div className="edu" key={name}>
-                <p><strong>{name}</strong> — Cisco</p>
-                <p><a href={href}>View certificate</a></p>
-              </div>
-            ))}
-          </Reveal>
-        </section>
-
-        <section id="contact" className="wrap section contact">
-          <Reveal as="h2" className="section-title">Contact</Reveal>
-          <Reveal>
-            <p className="contact-line">
-              I'm looking for roles in AI evaluation, AI engineering and forward-deployed engineering.
-              The quickest way to reach me is email.
-            </p>
-            <p className="contact-mail"><a href={`mailto:${links.email}`}>{links.email}</a> <CopyEmail className="big" /></p>
-            <ul className="intro-links">
-              <li><a href={links.github}>GitHub</a></li>
-              <li><a href={links.linkedin}>LinkedIn</a></li>
-              <li><a href={links.resume}>Resume (PDF)</a></li>
-            </ul>
-          </Reveal>
-        </section>
-      </main>
-      <footer className="wrap site-footer">
-        <p>© 2026 Deepanshu Singh Chauhan</p>
-      </footer>
-     </ToastProvider>
+          <Work />
+          <Experience />
+          <Skills />
+          <Contact />
+        </main>
+        <footer className="footer">
+          <div className="container">
+            <p>Press {paletteKey} to search this page.</p>
+            <p>© 2026 Deepanshu Singh Chauhan</p>
+          </div>
+        </footer>
+      </ToastProvider>
     </MotionConfig>
   )
 }

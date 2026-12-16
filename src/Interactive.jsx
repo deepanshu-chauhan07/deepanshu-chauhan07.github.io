@@ -37,14 +37,14 @@ export async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true } catch { return false }
 }
 
-export function CopyEmail({ className = '' }) {
+export function CopyEmail({ className = '', label = 'Copy' }) {
   const toast = useToast()
   return (
     <button
       className={`copy-btn ${className}`}
       onClick={async () => toast((await copyText(links.email)) ? 'Email copied' : links.email)}
     >
-      Copy
+      {label}
     </button>
   )
 }
@@ -87,14 +87,12 @@ export function BenchExplorer() {
   return (
     <div className="explorer" id="explorer">
       <div className="explorer-head">
-        <div>
-          <h4>Explore the benchmark</h4>
-          <p className="results-note">Real results, one run per case. Pick a model, then click a case.</p>
-        </div>
+        <p className="tile-text">Real results, one run per case. Pick a model, then tap a case.</p>
         <div className="seg" role="tablist" aria-label="Model">
           {modelKeys.map(k => (
             <button key={k} role="tab" aria-selected={k === model} className={k === model ? 'on' : ''} onClick={() => setModel(k)}>
-              {bench[k].label}
+              {k === model && <motion.span layoutId="seg-thumb" className="seg-thumb" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+              <span className="seg-label">{bench[k].label}</span>
             </button>
           ))}
         </div>
@@ -123,8 +121,8 @@ export function BenchExplorer() {
               className={`cell ${outcome(c)} ${sel === c.id ? 'sel' : ''} ${match(c) ? '' : 'dim'}`}
               onClick={() => setSel(c.id)}
               title={`${c.id}: ${c.title}`}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
             >
               <span className="num">{c.id}</span>
               {c.kind === 'injection' && <span className="cell-tag">inj</span>}
@@ -205,7 +203,7 @@ export function GatePlayground() {
 
   return (
     <div className="gate" id="gate">
-      <p className="gate-intro">Pick a patch and run it through the gate. The scenarios are examples; the checks and what they catch are RepoFix's real rules.</p>
+      <p className="tile-text">Pick a patch and run it through the eight checks. The patches are examples; the checks and what they catch are RepoFix's real rules.</p>
       <div className="gate-body">
         <ul className="gate-scenarios">
           {scenarios.map(s => (
