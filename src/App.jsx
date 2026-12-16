@@ -258,9 +258,15 @@ function Education() {
         <Entry key={deg} title={deg} org={school} meta={score} />
       ))}
       <Fade as="h3" className="subhead">Certifications</Fade>
-      {certs.map(([name, href]) => (
-        <Entry key={name} title={name} org="Cisco Networking Academy" links={[['View certificate', href]]} />
-      ))}
+      <div className="cert-grid">
+        {certs.map(([name, href], i) => (
+          <Fade key={name} delay={i * 0.06} className="cert-card">
+            <h4 className="cert-name">{name}</h4>
+            <p className="cert-org">Cisco Networking Academy</p>
+            <a className="cert-link" href={href}>View certificate →</a>
+          </Fade>
+        ))}
+      </div>
     </Section>
   )
 }
