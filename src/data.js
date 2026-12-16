@@ -41,6 +41,7 @@ export const bench = [
 
 export const projects = [
   {
+    id: 'bench-work',
     kind: 'AirDawg Labs · 2026',
     title: 'Terminal-Bench 2.0 task engineering',
     sub: 'Terminal tasks that test whether an agent can debug, explore and finish multi-step work.',

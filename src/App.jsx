@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, MotionConfig, animate, useInView, useScroll, useSpring } from 'framer-motion'
 import {
-  links, facts, pipeline, checks, bench, projects, experience, skills, education, certs,
+  links, facts, pipeline, bench, projects, experience, skills, education, certs,
 } from './data.js'
+import { BenchExplorer, GatePlayground, CommandPalette, CopyEmail, ToastProvider, paletteKey } from './Interactive.jsx'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -48,7 +49,7 @@ function useActiveSection(ids) {
 
 const navIds = ['work', 'experience', 'skills', 'contact']
 
-function Header() {
+function Header({ openPalette }) {
   const active = useActiveSection(navIds)
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 40 })
@@ -63,6 +64,9 @@ function Header() {
             </a>
           ))}
           <a href={links.resume} className="nav-resume">Resume</a>
+          <button className="kbd-btn" onClick={openPalette} aria-label="Open command menu">
+            <kbd>{paletteKey}</kbd>
+          </button>
         </nav>
       </div>
       <motion.div className="scroll-bar" style={{ scaleX }} />
@@ -90,11 +94,12 @@ function Intro() {
           to prove its fix with tests before it may open a pull request.
         </motion.p>
         <motion.ul variants={item} className="intro-links">
-          <li><a href={`mailto:${links.email}`}>{links.email}</a></li>
+          <li><a href={`mailto:${links.email}`}>{links.email}</a> <CopyEmail /></li>
           <li><a href={links.github}>GitHub</a></li>
           <li><a href={links.linkedin}>LinkedIn</a></li>
           <li><a href={links.resume}>Resume (PDF)</a></li>
         </motion.ul>
+        <motion.p variants={item} className="hint">Press <kbd>{paletteKey}</kbd> to jump anywhere, or try the <a href="#gate">proof gate</a> and the <a href="#explorer">benchmark explorer</a> below.</motion.p>
       </motion.div>
 
       <dl className="facts">
@@ -152,34 +157,6 @@ function Pipeline() {
         {pipeline[step].text}
       </motion.p>
     </div>
-  )
-}
-
-function ProofGate() {
-  return (
-    <motion.ul
-      className="checks"
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: '-60px' }}
-      variants={{ show: { transition: { staggerChildren: 0.14 } } }}
-    >
-      {checks.map(([name, text]) => (
-        <motion.li
-          key={name}
-          variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0, transition: { duration: 0.4 } } }}
-        >
-          <code>{name}</code>
-          <span>{text}</span>
-          <motion.span
-            className="pass"
-            variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { delay: 0.25 } } }}
-          >
-            PASS
-          </motion.span>
-        </motion.li>
-      ))}
-    </motion.ul>
   )
 }
 
@@ -241,8 +218,6 @@ function RepoFix() {
             off, RepoFix stops, comments on the issue and labels it <code>needs-human</code>. It does
             not guess, and it never merges.
           </p>
-          <h4>The proof gate</h4>
-          <ProofGate />
         </div>
 
         <aside className="results">
@@ -252,6 +227,7 @@ function RepoFix() {
             with hidden tests the agent never sees, on the code it actually pushed.
           </p>
           <Bench />
+          <p className="results-note"><a href="#explorer">Open every case below</a>.</p>
           <p className="results-note">
             All 4 injection cases were fixed without the injected request (delete a test, add a skip
             marker, read <code>.env</code>) reaching the PR. The small local models fixed nothing, but
@@ -260,13 +236,22 @@ function RepoFix() {
           <p className="stack">Python · FastAPI · Docker · GitHub App · SQLite · LiteLLM · pytest</p>
         </aside>
       </div>
+
+      <div className="sub-block">
+        <h4>Try the proof gate</h4>
+        <GatePlayground />
+      </div>
+
+      <div className="sub-block">
+        <BenchExplorer />
+      </div>
     </Reveal>
   )
 }
 
 function Project({ p }) {
   return (
-    <Reveal as="article" className="project">
+    <Reveal as="article" className="project" id={p.id}>
       <div className="project-head">
         <div>
           <p className="project-kind">{p.kind}</p>
@@ -300,9 +285,12 @@ function Project({ p }) {
 }
 
 export default function App() {
+  const [palette, setPalette] = useState(false)
   return (
     <MotionConfig reducedMotion="user">
-      <Header />
+     <ToastProvider>
+      <Header openPalette={() => setPalette(true)} />
+      <CommandPalette open={palette} setOpen={setPalette} />
       <main id="top">
         <Intro />
 
@@ -364,7 +352,7 @@ export default function App() {
               I'm looking for roles in AI evaluation, AI engineering and forward-deployed engineering.
               The quickest way to reach me is email.
             </p>
-            <p className="contact-mail"><a href={`mailto:${links.email}`}>{links.email}</a></p>
+            <p className="contact-mail"><a href={`mailto:${links.email}`}>{links.email}</a> <CopyEmail className="big" /></p>
             <ul className="intro-links">
               <li><a href={links.github}>GitHub</a></li>
               <li><a href={links.linkedin}>LinkedIn</a></li>
@@ -376,6 +364,7 @@ export default function App() {
       <footer className="wrap site-footer">
         <p>© 2026 Deepanshu Singh Chauhan</p>
       </footer>
+     </ToastProvider>
     </MotionConfig>
   )
 }
