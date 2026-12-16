@@ -319,6 +319,9 @@ function ContractWork() {
           Price depends on task difficulty. Every task is run locally before delivery, and I revise it after reviewer feedback at no extra cost.
         </p>
         <p className="contract-note">
+          Task prices do not include model API costs. Agent runs used to test difficulty are billed to your account: you provide a dedicated API key with a spending limit, or run those checks on your side.
+        </p>
+        <p className="contract-note">
           Want to check quality first? Email me and I will send a sample task.
         </p>
         <p className="contract-cta">
