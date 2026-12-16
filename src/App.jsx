@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { motion, MotionConfig, AnimatePresence } from 'framer-motion'
 import { links, projects, experience, skills, education, certs } from './data.js'
-import { BenchExplorer, GatePlayground, CommandPalette, ToastProvider, ThemeToggle, useTheme, CopyEmail } from './Interactive.jsx'
+import { BenchExplorer, GatePlayground, CommandPalette, ToastProvider, CopyEmail } from './Interactive.jsx'
+import NeuralBackground from './NeuralBackground.jsx'
 
 function Fade({ children, delay = 0, as = 'div', ...rest }) {
   const M = motion[as]
@@ -20,7 +21,7 @@ function Fade({ children, delay = 0, as = 'div', ...rest }) {
 
 const navItems = [['experience', 'Experience'], ['projects', 'Projects'], ['skills', 'Skills'], ['education', 'Education'], ['contact', 'Contact']]
 
-function Header({ theme, toggleTheme }) {
+function Header() {
   // The big name is in the intro; the small one shows only after it scrolls away.
   const [showName, setShowName] = useState(false)
   useEffect(() => {
@@ -33,13 +34,12 @@ function Header({ theme, toggleTheme }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
   return (
-    <header className="topbar">
+    <header className={`topbar${showName ? "" : " at-top"}`}>
       <div className="container topbar-row">
         <a href="#top" className={`topbar-name${showName ? ' is-visible' : ''}`} aria-hidden={!showName} tabIndex={showName ? 0 : -1}>Deepanshu Singh Chauhan</a>
         <nav className="topbar-links">
           {navItems.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
         </nav>
-        <ThemeToggle theme={theme} toggle={toggleTheme} />
       </div>
     </header>
   )
@@ -307,12 +307,12 @@ function Contact() {
 
 export default function App() {
   const [palette, setPalette] = useState(false)
-  const [theme, toggleTheme] = useTheme()
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
-        <Header theme={theme} toggleTheme={toggleTheme} />
-        <CommandPalette open={palette} setOpen={setPalette} toggleTheme={toggleTheme} />
+        <NeuralBackground />
+        <Header />
+        <CommandPalette open={palette} setOpen={setPalette} />
         <main id="top">
           <Intro />
           <Experience />

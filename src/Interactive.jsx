@@ -264,14 +264,13 @@ function go(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-export function CommandPalette({ open, setOpen, toggleTheme }) {
+export function CommandPalette({ open, setOpen }) {
   const toast = useToast()
   const [q, setQ] = useState('')
   const [i, setI] = useState(0)
   const input = useRef(null)
 
   const actions = useMemo(() => [
-    { group: 'Actions', label: 'Toggle dark mode', run: () => toggleTheme?.() },
     { group: 'Go to', label: 'RepoFix', run: () => go('repofix') },
     { group: 'Go to', label: 'Benchmark explorer', run: () => go('explorer') },
     { group: 'Go to', label: 'Proof gate playground', run: () => go('gate') },
@@ -286,7 +285,7 @@ export function CommandPalette({ open, setOpen, toggleTheme }) {
     { group: 'Links', label: 'GitHub profile', run: () => window.open(links.github, '_blank') },
     { group: 'Links', label: 'RepoFix source code', run: () => window.open(links.repofix, '_blank') },
     { group: 'Links', label: 'LinkedIn', run: () => window.open(links.linkedin, '_blank') },
-  ], [toast, toggleTheme])
+  ], [toast])
 
   const list = actions.filter(a => (a.group + ' ' + a.label).toLowerCase().includes(q.toLowerCase().trim()))
 
@@ -342,55 +341,5 @@ export function CommandPalette({ open, setOpen, toggleTheme }) {
         </motion.div>
       )}
     </AnimatePresence>
-  )
-}
-
-/* ---------- Theme ---------- */
-
-export function useTheme() {
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
-  useEffect(() => {
-    const mq = matchMedia('(prefers-color-scheme: dark)')
-    const onChange = e => {
-      let saved = null
-      try { saved = localStorage.getItem('theme') } catch {}
-      if (!saved) setTheme(e.matches ? 'dark' : 'light')
-    }
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  const toggle = useCallback(() => {
-    setTheme(t => {
-      const next = t === 'dark' ? 'light' : 'dark'
-      try { localStorage.setItem('theme', next) } catch {}
-      return next
-    })
-  }, [])
-  return [theme, toggle]
-}
-
-export function ThemeToggle({ theme, toggle }) {
-  const dark = theme === 'dark'
-  return (
-    <button className="theme-btn" onClick={toggle} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.svg
-          key={theme} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
-          initial={{ opacity: 0, rotate: -60 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 60 }} transition={{ duration: 0.18 }}
-        >
-          {dark ? (
-            <>
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-            </>
-          ) : (
-            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
-          )}
-        </motion.svg>
-      </AnimatePresence>
-    </button>
   )
 }
