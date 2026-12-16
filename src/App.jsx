@@ -240,10 +240,12 @@ function Projects() {
       <Entry title={sales.title} org="Machine learning web app · Personal project" links={sales.links}>
         <Shots items={[
           { src: '/shots/salesiq-dashboard.webp', caption: 'SalesIQ dashboard after uploading the sample furniture dataset (1,000 products)' },
-          { src: '/shots/salesiq-charts.webp', caption: 'Top products by predicted sales, and price against sales' },
         ]} />
         <p>{sales.sub}</p>
         <ul className="list">{sales.bullets.map(b => <li key={b}>{b}</li>)}</ul>
+        <p className="sample-data">
+          To try the live demo, <a href="/salesiq-sample-furniture.csv" download>download the sample dataset</a> (CSV, 1,000 furniture products) and upload it on the site.
+        </p>
         <p className="tech">{sales.stack}</p>
       </Entry>
     </Section>
