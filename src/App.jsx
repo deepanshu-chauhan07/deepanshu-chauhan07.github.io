@@ -18,7 +18,7 @@ function Fade({ children, delay = 0, as = 'div', ...rest }) {
   )
 }
 
-const navItems = [['experience', 'Experience'], ['projects', 'Projects'], ['skills', 'Skills'], ['education', 'Education'], ['contact', 'Contact']]
+const navItems = [['experience', 'Experience'], ['projects', 'Projects'], ['contract', 'Contract work'], ['skills', 'Skills'], ['education', 'Education'], ['contact', 'Contact']]
 
 function Header() {
   // The big name is in the intro; the small one shows only after it scrolls away.
@@ -283,6 +283,48 @@ function Education() {
   )
 }
 
+function ContractWork() {
+  const subject = encodeURIComponent('Benchmark task contract')
+  return (
+    <Section id="contract" title="Contract work">
+      <Fade as="p" className="contract-intro">
+        I take contract work writing benchmark tasks for evaluating AI coding agents,
+        the same kind of tasks I build every day: 70 of 78 accepted so far.
+      </Fade>
+      <div className="cert-grid contract-grid">
+        <Fade className="cert-card">
+          <h3 className="cert-name">SWE-bench style tasks</h3>
+          <p className="cert-org">From real GitHub pull requests, Python and Java</p>
+          <ul className="list contract-list">
+            <li>Issue-style task text that does not leak the fix</li>
+            <li>Fail-to-pass and pass-to-pass tests that cover the whole PR</li>
+            <li>Oracle patch and a Docker environment that builds</li>
+          </ul>
+          <p className="contract-price">$60–80 <span>per task</span></p>
+        </Fade>
+        <Fade delay={0.06} className="cert-card">
+          <h3 className="cert-name">Terminal-Bench tasks</h3>
+          <p className="cert-org">Harbor format, multi-step terminal work</p>
+          <ul className="list contract-list">
+            <li>Instruction, environment and reference solution</li>
+            <li>Verifier tests checked against wrong and partial solutions</li>
+            <li>Oracle passes and the untouched NOP run fails</li>
+          </ul>
+          <p className="contract-price">$60–80 <span>per task</span></p>
+        </Fade>
+      </div>
+      <Fade>
+        <p className="contract-note">
+          Price depends on task difficulty. Every task is run locally before delivery, and I revise it after reviewer feedback at no extra cost.
+        </p>
+        <p className="contract-cta">
+          <a className="btn btn-primary" href={`mailto:${links.email}?subject=${subject}`}>Email me about a task</a>
+        </p>
+      </Fade>
+    </Section>
+  )
+}
+
 function Contact() {
   return (
     <Section id="contact" title="Contact">
@@ -315,6 +357,7 @@ export default function App() {
           <Intro />
           <Experience />
           <Projects />
+          <ContractWork />
           <Skills />
           <Education />
           <Contact />

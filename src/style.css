@@ -39,7 +39,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .topbar-name:hover { text-decoration: none; }
 .topbar-name { opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
 .topbar-name.is-visible { opacity: 1; visibility: visible; }
-.topbar-links { display: flex; gap: 22px; }
+.topbar-links { display: flex; gap: 20px; white-space: nowrap; }
 .topbar-links a { color: var(--text-2); font-size: 15px; }
 .topbar-links a:hover { color: var(--text); }
 
@@ -123,6 +123,14 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .cert-card:hover { border-color: var(--muted); transform: translateY(-2px); }
 .cert-name { font-size: 18px; font-weight: 700; }
 .cert-org { color: var(--muted); font-size: 15px; margin-top: 2px; }
+.contract-intro { color: var(--text-2); max-width: 700px; margin-bottom: 24px; }
+.contract-grid { margin-bottom: 20px; }
+.contract-grid .cert-card { display: flex; flex-direction: column; }
+.contract-list { font-size: 15.5px; margin-top: 12px; }
+.contract-price { margin-top: auto; padding-top: 10px; font-size: 22px; font-weight: 700; color: var(--text); }
+.contract-price span { font-size: 15px; font-weight: 500; color: var(--muted); }
+.contract-note { color: var(--muted); font-size: 15.5px; max-width: 700px; }
+.contract-cta { margin-top: 18px; margin-bottom: 16px; }
 .cert-link { display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 600; }
 
 /* Contact & footer */
