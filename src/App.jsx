@@ -324,6 +324,9 @@ function ContractWork() {
         <p className="contract-note">
           Want to check quality first? Email me and I will send a sample task.
         </p>
+        <p className="contract-direct">
+          You can also send a contract directly, no need to email first.
+        </p>
         <p className="contract-cta">
           <a className="btn btn-primary" href={`mailto:${links.email}?subject=${subject}`}>Email me about a task</a>
           <a className="btn" href={`mailto:${links.email}?subject=${sample}`}>Ask for a sample task</a>
