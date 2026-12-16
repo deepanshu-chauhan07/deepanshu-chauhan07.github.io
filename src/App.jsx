@@ -358,8 +358,41 @@ function Contact() {
   )
 }
 
+// Touch screens have no hover, so zoom an element while the finger is on it.
+const PRESS_TARGETS = '.cert-card, .results > div, .entry-meta.strong, .explorer-metrics > div, .shot-thumbs button, .section-title, .entry-title, .subhead, .subentry-title'
+function useTouchZoom() {
+  useEffect(() => {
+    let current = null, timer = 0
+    const release = () => {
+      const el = current
+      current = null
+      clearTimeout(timer)
+      if (el) timer = setTimeout(() => el.classList.remove('is-pressed'), 220)
+    }
+    const press = e => {
+      const el = e.target.closest?.(PRESS_TARGETS)
+      if (!el) return
+      if (current && current !== el) current.classList.remove('is-pressed')
+      clearTimeout(timer)
+      current = el
+      el.classList.add('is-pressed')
+    }
+    document.addEventListener('touchstart', press, { passive: true })
+    document.addEventListener('touchend', release, { passive: true })
+    document.addEventListener('touchcancel', release, { passive: true })
+    document.addEventListener('touchmove', release, { passive: true })
+    return () => {
+      document.removeEventListener('touchstart', press)
+      document.removeEventListener('touchend', release)
+      document.removeEventListener('touchcancel', release)
+      document.removeEventListener('touchmove', release)
+    }
+  }, [])
+}
+
 export default function App() {
   const [palette, setPalette] = useState(false)
+  useTouchZoom()
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
